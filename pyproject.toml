@@ -3,7 +3,7 @@ name = "dbxm3u"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
     "aiohttp>=3.8.0",
     "dropbox>=11.36.2",

@@ -9,19 +9,20 @@ class ProgressWindow(wx.Frame):
         panel = wx.Panel(self)
         main_sizer = wx.BoxSizer(wx.VERTICAL)
         
-        # Header with stats
+        # Header with stats. Controls in a group box are created as children of the
+        # box, so screen readers report them as part of that group.
         header_box = wx.StaticBox(panel, label="Progress Statistics")
         header_sizer = wx.StaticBoxSizer(header_box, wx.HORIZONTAL)
-        
-        self.processed_text = wx.StaticText(panel, label="Processed: 0")
+
+        self.processed_text = wx.StaticText(header_box, label="Processed: 0")
         self.processed_text.SetFont(wx.Font(10, wx.FONTFAMILY_DEFAULT, wx.FONTSTYLE_NORMAL, wx.FONTWEIGHT_BOLD))
         self.processed_text.SetForegroundColour(wx.Colour(46, 125, 50))
         
-        self.skipped_text = wx.StaticText(panel, label="Skipped: 0")
+        self.skipped_text = wx.StaticText(header_box, label="Skipped: 0")
         self.skipped_text.SetFont(wx.Font(10, wx.FONTFAMILY_DEFAULT, wx.FONTSTYLE_NORMAL, wx.FONTWEIGHT_BOLD))
         self.skipped_text.SetForegroundColour(wx.Colour(211, 47, 47))
         
-        self.total_text = wx.StaticText(panel, label="Total: 0")
+        self.total_text = wx.StaticText(header_box, label="Total: 0")
         self.total_text.SetFont(wx.Font(10, wx.FONTFAMILY_DEFAULT, wx.FONTSTYLE_NORMAL, wx.FONTWEIGHT_BOLD))
         
         header_sizer.Add(self.processed_text, 0, wx.ALL, 10)
@@ -43,10 +44,14 @@ class ProgressWindow(wx.Frame):
         log_box = wx.StaticBox(panel, label="Processing Log")
         log_sizer = wx.StaticBoxSizer(log_box, wx.VERTICAL)
         
-        self.log_text = wx.TextCtrl(panel, style=wx.TE_MULTILINE|wx.TE_READONLY|wx.TE_WORDWRAP)
+        # Created right before the log, so it is the log's accessible name. Inside the
+        # box nothing else precedes the log, so without it the log would have no name.
+        log_label = wx.StaticText(log_box, label="Log:")
+        self.log_text = wx.TextCtrl(log_box, style=wx.TE_MULTILINE|wx.TE_READONLY|wx.TE_WORDWRAP)
         self.log_text.SetFont(wx.Font(9, wx.FONTFAMILY_TELETYPE, wx.FONTSTYLE_NORMAL, wx.FONTWEIGHT_NORMAL))
         self.log_text.SetBackgroundColour(wx.Colour(250, 250, 250))
-        
+
+        log_sizer.Add(log_label, 0, wx.LEFT|wx.TOP, 5)
         log_sizer.Add(self.log_text, 1, wx.EXPAND|wx.ALL, 5)
         main_sizer.Add(log_sizer, 1, wx.EXPAND|wx.LEFT|wx.RIGHT, 10)
         

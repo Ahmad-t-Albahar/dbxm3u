@@ -63,14 +63,16 @@ class SettingsDialog(wx.Dialog):
         account_panel = wx.Panel(notebook)
         account_vbox = wx.BoxSizer(wx.VERTICAL)
 
+        # Each group box's controls are created as children of the box, so screen
+        # readers report them as part of that group.
         auth_box = wx.StaticBox(account_panel, label="Account Connection")
         auth_sizer = wx.StaticBoxSizer(auth_box, wx.VERTICAL)
 
-        self.status_text = wx.TextCtrl(account_panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
+        self.status_text = wx.TextCtrl(auth_box, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
         self.status_text.SetMinSize((-1, 70))
         auth_sizer.Add(self.status_text, 0, wx.EXPAND | wx.ALL, 10)
 
-        self.login_btn = wx.Button(account_panel, label="Connect (Recommended)…")
+        self.login_btn = wx.Button(auth_box, label="Connect (Recommended)…")
         self.login_btn.Bind(wx.EVT_BUTTON, self.on_login_recommended)
         auth_sizer.Add(self.login_btn, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         if self.refresh_token:
@@ -80,7 +82,7 @@ class SettingsDialog(wx.Dialog):
 
         danger_box = wx.StaticBox(account_panel, label="Danger Zone")
         danger_sizer = wx.StaticBoxSizer(danger_box, wx.VERTICAL)
-        wipe_btn = wx.Button(account_panel, label="Wipe Vault Credentials")
+        wipe_btn = wx.Button(danger_box, label="Wipe Vault Credentials")
         wipe_btn.SetForegroundColour(wx.RED)
         wipe_btn.Bind(wx.EVT_BUTTON, self.on_wipe_vault)
         danger_sizer.Add(wipe_btn, 0, wx.ALL, 10)
@@ -98,19 +100,19 @@ class SettingsDialog(wx.Dialog):
         grid = wx.FlexGridSizer(rows=2, cols=2, vgap=8, hgap=8)
         grid.AddGrowableCol(1, 1)
 
-        grid.Add(wx.StaticText(advanced_panel, label="App Key:"), 0, wx.ALIGN_CENTER_VERTICAL)
-        self.key_input = wx.TextCtrl(advanced_panel, value=self.app_key or "", style=wx.TE_PASSWORD)
+        grid.Add(wx.StaticText(creds_box, label="App Key:"), 0, wx.ALIGN_CENTER_VERTICAL)
+        self.key_input = wx.TextCtrl(creds_box, value=self.app_key or "", style=wx.TE_PASSWORD)
         self.key_input.SetHint("App Key")
         grid.Add(self.key_input, 1, wx.EXPAND)
 
-        grid.Add(wx.StaticText(advanced_panel, label="App Secret:"), 0, wx.ALIGN_CENTER_VERTICAL)
-        self.secret_input = wx.TextCtrl(advanced_panel, value=self.app_secret or "", style=wx.TE_PASSWORD)
+        grid.Add(wx.StaticText(creds_box, label="App Secret:"), 0, wx.ALIGN_CENTER_VERTICAL)
+        self.secret_input = wx.TextCtrl(creds_box, value=self.app_secret or "", style=wx.TE_PASSWORD)
         self.secret_input.SetHint("App Secret")
         grid.Add(self.secret_input, 1, wx.EXPAND)
 
         creds_sizer.Add(grid, 0, wx.EXPAND | wx.ALL, 10)
 
-        save_creds_btn = wx.Button(advanced_panel, label="Save Credentials")
+        save_creds_btn = wx.Button(creds_box, label="Save Credentials")
         save_creds_btn.Bind(wx.EVT_BUTTON, self.on_save_creds)
         creds_sizer.Add(save_creds_btn, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
@@ -119,7 +121,7 @@ class SettingsDialog(wx.Dialog):
         adv_auth_box = wx.StaticBox(advanced_panel, label="Manual OAuth (Advanced)")
         adv_auth_sizer = wx.StaticBoxSizer(adv_auth_box, wx.VERTICAL)
         adv_help = wx.StaticText(
-            advanced_panel,
+            adv_auth_box,
             label=(
                 "This flow requires an App Key + App Secret and uses a copy/paste authorization code.\n"
                 "Most users should use the recommended connection on the Account tab."
@@ -127,7 +129,7 @@ class SettingsDialog(wx.Dialog):
         )
         adv_auth_sizer.Add(adv_help, 0, wx.ALL, 10)
 
-        self.adv_login_btn = wx.Button(advanced_panel, label="Connect (Manual OAuth)")
+        self.adv_login_btn = wx.Button(adv_auth_box, label="Connect (Manual OAuth)")
         self.adv_login_btn.Bind(wx.EVT_BUTTON, self.on_login_manual)
         adv_auth_sizer.Add(self.adv_login_btn, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
@@ -143,14 +145,14 @@ class SettingsDialog(wx.Dialog):
         series_box = wx.StaticBox(playlist_panel, label="Series/VOD Mode")
         series_sizer = wx.StaticBoxSizer(series_box, wx.VERTICAL)
 
-        self.series_checkbox = wx.CheckBox(playlist_panel, label="Enable Series/VOD Mode (IPTV Players - formats as S01 Exx)")
+        self.series_checkbox = wx.CheckBox(series_box, label="Enable Series/VOD Mode (IPTV Players - formats as S01 Exx)")
         self.series_checkbox.SetValue(self.series_mode)
         self.series_checkbox.SetToolTip("When enabled, files are formatted with episode numbers for IPTV VOD/Series libraries")
         series_sizer.Add(self.series_checkbox, 0, wx.ALL, 10)
 
         logo_row = wx.BoxSizer(wx.HORIZONTAL)
-        logo_row.Add(wx.StaticText(playlist_panel, label="Logo URL:"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        self.series_logo_input = wx.TextCtrl(playlist_panel, value=self.series_logo)
+        logo_row.Add(wx.StaticText(series_box, label="Logo URL:"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+        self.series_logo_input = wx.TextCtrl(series_box, value=self.series_logo)
         self.series_logo_input.SetHint("Enter URL to logo image (optional)")
         logo_row.Add(self.series_logo_input, 1, wx.EXPAND)
         series_sizer.Add(logo_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -160,13 +162,13 @@ class SettingsDialog(wx.Dialog):
         ext_box = wx.StaticBox(playlist_panel, label="Media Extensions")
         ext_sizer = wx.StaticBoxSizer(ext_box, wx.VERTICAL)
         ext_sizer.Add(
-            wx.StaticText(playlist_panel, label="One extension per line (include the dot)."),
+            wx.StaticText(ext_box, label="One extension per line (include the dot)."),
             0,
             wx.LEFT | wx.RIGHT | wx.TOP,
             10,
         )
         self.extensions_input = wx.TextCtrl(
-            playlist_panel,
+            ext_box,
             value="\n".join(self.media_extensions),
             style=wx.TE_MULTILINE,
         )
@@ -516,18 +518,23 @@ class SmartStreamer(wx.Frame):
         self.main_vbox = wx.BoxSizer(wx.VERTICAL)
 
         # --- PROFILE & ACTIONS ---
+        # Controls in a group box are created as children of the box, so screen readers
+        # report them as part of the "Playlist Profile" group and hiding the box hides them.
         self.prof_box = wx.StaticBox(self.panel, label="Playlist Profile")
         p_sizer = wx.StaticBoxSizer(self.prof_box, wx.HORIZONTAL)
 
-        self.prof_choice = wx.Choice(self.panel, choices=list(self.profiles.keys()))
+        # Created right before the dropdown, so it is the dropdown's accessible name.
+        prof_label = wx.StaticText(self.prof_box, label="Profile:")
+        self.prof_choice = wx.Choice(self.prof_box, choices=list(self.profiles.keys()))
         self.prof_choice.SetStringSelection(self.current_profile)
         self.prof_choice.Bind(wx.EVT_CHOICE, self.on_switch_profile)
 
-        new_btn = wx.Button(self.panel, label="New"); new_btn.Bind(wx.EVT_BUTTON, self.on_new_profile)
-        ren_btn = wx.Button(self.panel, label="Rename"); ren_btn.Bind(wx.EVT_BUTTON, self.on_rename_profile)
-        del_btn = wx.Button(self.panel, label="Delete"); del_btn.Bind(wx.EVT_BUTTON, self.on_delete_profile)
+        new_btn = wx.Button(self.prof_box, label="New"); new_btn.Bind(wx.EVT_BUTTON, self.on_new_profile)
+        ren_btn = wx.Button(self.prof_box, label="Rename"); ren_btn.Bind(wx.EVT_BUTTON, self.on_rename_profile)
+        del_btn = wx.Button(self.prof_box, label="Delete"); del_btn.Bind(wx.EVT_BUTTON, self.on_delete_profile)
 
         p_sizer.AddMany([
+            (prof_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5),
             (self.prof_choice, 1, wx.CENTER | wx.RIGHT, 10),
             (new_btn, 0, wx.RIGHT, 5),
             (ren_btn, 0, wx.RIGHT, 5),

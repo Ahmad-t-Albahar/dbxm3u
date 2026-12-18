@@ -5,7 +5,8 @@ They open real windows, so they only run on a hidden desktop. Start them with:
     uv run python run_hidden_desktop_tests.py
 
 When run any other way (for example plain `python -m unittest`), they check which
-desktop they are on and skip themselves if that is the normal "Default" desktop.
+desktop they are on and skip themselves if that is the normal "Default" desktop,
+unless DBXM3U_DESKTOP_TESTS=1 is set to run them on the real desktop on purpose.
 
 Accessible names are read through MSAA (oleacc), the same interface NVDA uses for
 these native controls, with plain ctypes so no extra package is needed.
@@ -14,6 +15,7 @@ import ctypes
 import os
 import sys
 import tempfile
+import time
 import unittest
 from ctypes import wintypes
 from unittest import mock
@@ -39,6 +41,9 @@ def current_desktop_name():
 
 DESKTOP = current_desktop_name()
 ON_HIDDEN_DESKTOP = bool(DESKTOP) and DESKTOP.lower() != "default"
+# Set DBXM3U_DESKTOP_TESTS=1 to run these on the real desktop on purpose, for
+# example to listen to the windows with NVDA while they are built.
+REAL_DESKTOP_OPT_IN = os.environ.get("DBXM3U_DESKTOP_TESTS") == "1"
 
 
 # ---------------------------------------------------------------- MSAA through ctypes
@@ -128,7 +133,9 @@ def labels(window):
     return [c.GetLabel() for c in window.GetChildren()]
 
 
-@unittest.skipUnless(ON_HIDDEN_DESKTOP, f"opens windows; run via run_hidden_desktop_tests.py (desktop is {DESKTOP!r})")
+@unittest.skipUnless(ON_HIDDEN_DESKTOP or REAL_DESKTOP_OPT_IN,
+                     f"opens windows; run via run_hidden_desktop_tests.py, or set DBXM3U_DESKTOP_TESTS=1 "
+                     f"to run on the real desktop (desktop is {DESKTOP!r})")
 class RealWindowTests(unittest.TestCase):
     def setUp(self):
         import wx
@@ -161,6 +168,13 @@ class RealWindowTests(unittest.TestCase):
         self.addCleanup(self._close)
 
     def _close(self):
+        # DBXM3U_DESKTOP_PAUSE=<seconds> keeps each test's windows up a while, so a
+        # screen reader user can listen to them on the real desktop.
+        pause = float(os.environ.get("DBXM3U_DESKTOP_PAUSE", "0") or 0)
+        end = time.monotonic() + pause
+        while time.monotonic() < end:
+            self.app.Yield(True)
+            time.sleep(0.05)
         for w in self.wx.GetTopLevelWindows():
             w.Destroy()
         self.app.Yield(True)

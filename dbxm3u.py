@@ -1131,6 +1131,10 @@ class SmartStreamer(wx.Frame):
                 added = 0
                 skipped_dupe = 0
                 new_entries = []
+                # Every URL the scan found, including ones already in the playlist.
+                # "Missing" means not found by the scan, so this must not be built from
+                # new_entries alone (that marked every existing entry as missing).
+                scanned_urls = set()
                 for block in new_m3u_lines[1:]:
                     if not block or not str(block).strip():
                         continue
@@ -1141,6 +1145,7 @@ class SmartStreamer(wx.Frame):
                     url = parts[-1]
                     if not extinf.startswith('#EXTINF') or not url:
                         continue
+                    scanned_urls.add(url)
                     if url in existing_urls:
                         skipped_dupe += 1
                         continue
@@ -1148,7 +1153,6 @@ class SmartStreamer(wx.Frame):
                     existing_urls.add(url)
                     added += 1
 
-                scanned_urls = {e['url'] for e in new_entries}
                 missing_urls = {e.get('url', '').strip() for e in existing_entries if e.get('url')} - scanned_urls
 
                 group_order = []
